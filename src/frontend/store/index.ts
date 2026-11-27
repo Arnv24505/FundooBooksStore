@@ -2,8 +2,9 @@
 
 
 import { configureStore } from "@reduxjs/toolkit";
-import { authReducer, cartReducer } from "@/frontend/store/slices";
+import { authReducer, cartReducer, wishlistReducer } from "@/frontend/store/slices";
 import type { GuestCartItem } from "@/frontend/types";
+import { OrdersApi } from "./ordersApi";
 
 const GUEST_CART_KEY = "bookstore_guest_cart";
 
@@ -14,7 +15,13 @@ const GUEST_CART_KEY = "bookstore_guest_cart";
  */
 export function makeStore() {
   const store = configureStore({
-    reducer: { auth: authReducer, cart: cartReducer },
+    reducer: { 
+      auth: authReducer, 
+      cart: cartReducer,
+      wishlist: wishlistReducer,
+      [OrdersApi.reducerPath]: OrdersApi.reducer
+    },
+    middleware: (getDefault) => getDefault().concat(OrdersApi.middleware),
     devTools: process.env.NODE_ENV !== "production",
   });
 

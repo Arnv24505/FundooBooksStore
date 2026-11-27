@@ -10,7 +10,8 @@ import {
 import { accountApi, authApi, booksApi, cartApi, wishlistApi } from "@/frontend/services";
 import { api } from "@/frontend/lib/apiClient";
 import { API_ENDPOINTS as E } from "@/frontend/services/endpoints";
-import { useAppSelector } from "@/frontend/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/frontend/store/hooks";
+import { hydrateWishlist, setWishlisted } from "@/frontend/store/actions";
 import type {
   Address,
   ApiEnvelope,
@@ -131,10 +132,12 @@ export function useRemoveCartItem() {
 
 export function useWishlist() {
   const user = useAppSelector((state) => state.auth.user);
+  const dispatch = useAppDispatch();
   return useQuery({
     queryKey: ["wishlist"],
     queryFn: async () => {
       const { data } = await wishlistApi.get<ApiEnvelope<{ items: Book[] }> & { ids: string[] }>();
+      dispatch(hydrateWishlist(data.ids));
       return { books: data.data.items, ids: data.ids };
     },
     enabled: Boolean(user),
@@ -144,11 +147,18 @@ export function useWishlist() {
 
 export function useToggleWishlist() {
   const queryClient = useQueryClient();
+  const dispatch = useAppDispatch();
   return useMutation({
     mutationFn: async ({ bookId, add }: { bookId: string; add: boolean }) => {
       if (add) await wishlistApi.add({ bookId });
       else await wishlistApi.remove(bookId);
       return { bookId, add };
+    },
+    onMutate: ({ bookId, add }) => {
+      dispatch(setWishlisted({ bookId, saved: add }));
+    },
+    onError: (_err, { bookId, add }) => {
+      dispatch(setWishlisted({ bookId, saved: !add })); // roll back
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["wishlist"] });

@@ -133,9 +133,14 @@ export async function createOrder(userId: string, input: CreateOrderInput) {
   }
 }
 
-export async function listOrders(userId: string) {
+export async function listOrders(userId: string, page=1, limit=5) {
   await connectDB();
-  return Order.find({ userId }).sort({ createdAt: -1 }).lean();
+  const filter = { userId }
+  const [items, total] = await Promise.all([
+    Order.find(filter).sort({ createdAt: -1}).skip((page-1)*limit).limit(limit).lean(),
+    Order.countDocuments(filter),
+  ])
+  return { items, total };
 }
 
 export async function getOrder(userId: string, orderId: string, isAdmin = false) {

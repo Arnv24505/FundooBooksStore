@@ -25,6 +25,26 @@ const authSlice = createSlice({
   },
 });
 
+const whishlistSlice = createSlice({
+  name: "wishlist",
+  initialState: { ids: [] as String[] },
+  reducers: {
+    hydrateWishlist(state, action: PayloadAction<string[]>){
+      state.ids = action.payload
+    },
+    setWishlisted(state, action: PayloadAction<{ bookId: string; saved: boolean}>){
+      const { bookId, saved } = action.payload
+      state.ids = state.ids.filter((id) => id !==bookId)
+      if(saved) state.ids.push(bookId)
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(authSlice.actions.setUser, (state, action) => {
+      if(!action.payload) state.ids = []
+    })
+  },
+})
+
 const cartSlice = createSlice({
   name: "cart",
   initialState: { guestItems: [], hydrated: false } as CartState,
@@ -66,8 +86,10 @@ export const {
   addGuestItem,
   updateGuestItem,
   removeGuestItem,
-  clearGuestCart,
+  clearGuestCart
 } = cartSlice.actions;
 
 export const authReducer = authSlice.reducer;
 export const cartReducer = cartSlice.reducer;
+export const { hydrateWishlist, setWishlisted } = whishlistSlice.actions
+export const wishlistReducer = whishlistSlice.reducer

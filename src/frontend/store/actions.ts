@@ -57,3 +57,13 @@ export const removeGuestItem = (payload: string): RemoveGuestItemAction => ({
 export const clearGuestCart = (): ClearGuestCartAction => ({
   type: "cart/clearGuestCart",
 });
+
+export const hydrateWishlist = (payload: string[]) => ({
+  type: "wishlist/hydrateWishlist" as const,
+  payload,
+});
+
+export const setWishlisted = (payload: { bookId: string; saved: boolean })=> ({
+  type: "wishlist/setWishlisted" as const,
+  payload,
+});

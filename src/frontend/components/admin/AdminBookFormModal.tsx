@@ -46,27 +46,26 @@ export default function AdminBookFormModal({
   const saving = createBook.isPending || updateBook.isPending;
 
   useEffect(() => {
-    if (!open) return;
-    form.resetFields();
     if (book) {
       form.setFieldsValue({
-        title: book.title,
-        authors: book.authors.map((author) => author.name).join(", "),
-        subjects: book.subjects.join(", "),
-        languages: (book.languages.length ? book.languages : ["en"]).join(", "),
+        title: book.title ?? "",
+
+        authors: (book.authors ?? [])
+          .map((author) => author.name)
+          .join(", "),
+
+        subjects: (book.subjects ?? []).join(", "),
+
+        languages: (book.languages?.length
+          ? book.languages
+          : ["en"]
+        ).join(", "),
+
         price: Number(book.price ?? 0),
         originalPrice: book.originalPrice ?? null,
-        stock: book.stock ?? 0,
-        publisher: book.publisher,
-        binding: book.binding,
-        isbn: book.isbn,
-        coverImage: book.coverImage,
-        description: book.description,
       });
-    } else {
-      form.setFieldsValue({ languages: "en", stock: 0, price: 199 });
     }
-  }, [open, book, form]);
+  }, [book, form]);
 
   async function onFinish(values: BookFormValues) {
     const authors = splitList(values.authors);

@@ -5,11 +5,18 @@ import { createOrder, listOrders } from "@/backend/services/orderService";
 import { createOrderSchema } from "@/backend/validators/order";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const user = await requireUser();
-    const data = await listOrders(user.id);
-    return NextResponse.json({ success: true, data }, { headers: noStoreHeaders() });
+    const sp = request.nextUrl.searchParams
+    const page = Math.max(1, Math.floor(Number(sp.get("page"))) || 1)
+    const limit = Math.min(20, Math.max(1, Math.floor(Number(sp.get("limit"))) || 5))
+    const { items, total } = await listOrders(user.id, page, limit)
+    // (data[0] as any).items = null;
+    return NextResponse.json(
+      { success: true, data:items, pagination:{page, limit, total} }, 
+      { headers: noStoreHeaders() }
+    );
   } catch (error) {
     return handleRouteError(error);
   }

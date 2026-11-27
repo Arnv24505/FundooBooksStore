@@ -16,7 +16,9 @@ const cache: MongooseCache = (globalForMongoose.mongooseCache ??= {
 });
 
 export async function connectDB(): Promise<typeof mongoose> {
-  if (cache.conn) return cache.conn;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
 
   const uri = requireMongoUri();
 
