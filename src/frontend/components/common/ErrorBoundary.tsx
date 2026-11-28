@@ -6,7 +6,7 @@ type Props = { fallback: ReactNode; children: ReactNode }
 
 export default class ErrorBoundary extends Component<Props, {failed: boolean}>{
     state = { failed: false }
-    static getDerivedStateError(){
+    static getDerivedStateFromError(){
         return { failed: true }
     }
 
